@@ -1,13 +1,15 @@
 # BTC Ledger bot: slow trend-following on BTC-quoted 15-minute candles.
 #
 # Strategy (see STRATEGY.md): per asset, buy 30% of total holdings when the
-# 12-candle SMA is at least 0.3% above the 48-candle SMA (a confirmed uptrend,
+# 12-candle SMA is at least 0.5% above the 48-candle SMA (a confirmed uptrend,
 # not a one-candle wiggle); exit 100% when the 12-SMA falls back under the
 # 48-SMA, or on a 3% stop-loss against the fill price. After an exit, wait
 # 12 steps (3h) before re-entering the same asset. No trailing stop, no
 # mean reversion, no randomness, no fitted parameters beyond the two SMAs
-# and the 0.3% strength filter (chosen on the practice window, see
-# STRATEGY.md for the walk-forward numbers).
+# and the 0.5% strength filter (chosen on the practice window, see
+# STRATEGY.md for the walk-forward numbers; revised 8 Dec 2026 from 0.3%
+# after the first version bled on quiet days — stronger confirmation,
+# fewer chop entries, practice score 1.029 -> 1.032).
 #
 # The protocol (agent-fun/btc-ledger/v1), one JSON object per line each way:
 #   In:  {"asset":"ETH","t":<close ms>,"open":"...","high":"...","low":"...",
@@ -47,7 +49,7 @@ FEE_NUM = 9970  # 0.3% fee: keep 9970/10000
 
 FAST = 12   # ~3h SMA
 SLOW = 48   # ~12h SMA
-STRENGTH = 0.003   # fast must clear slow by 0.3% to enter
+STRENGTH = 0.005   # fast must clear slow by 0.5% to enter (revised 8 Dec 2026 from 0.003)
 BUY_PCT = 30       # percent of total holdings per buy
 STOP = 0.03        # 3% stop-loss against the fill (open) price
 COOLDOWN = 12      # steps (3h) to wait after an exit before re-entering
